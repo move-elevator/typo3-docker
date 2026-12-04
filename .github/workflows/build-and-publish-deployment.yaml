@@ -18,28 +18,16 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      # Every image is built from the one Dockerfile: php/node pick the base images, target the
+      # flavour (slim, full = with the legacy python sync tools, *-node = with node and npm).
       matrix:
         include:
-          - context: ./php8.4-composer
-            image: ghcr.io/move-elevator/php8.4-composer
-            sarif: php8.4-composer.sarif
-          - context: ./php8.4-composer-slim
-            image: ghcr.io/move-elevator/php8.4-composer-slim
-            sarif: php8.4-composer-slim.sarif
-          - context: ./php8.5-composer
-            image: ghcr.io/move-elevator/php8.5-composer
-            sarif: php8.5-composer.sarif
-          - context: ./php8.5-composer-slim
-            image: ghcr.io/move-elevator/php8.5-composer-slim
-            sarif: php8.5-composer-slim.sarif
-          - context: ./php8.5-composer-node24
-            image: ghcr.io/move-elevator/php8.5-composer-node24
-            sarif: php8.5-composer-node24.sarif
-            trivyignore: ./php8.5-composer-node24/.trivyignore.yaml
-          - context: ./php8.5-composer-node24-slim
-            image: ghcr.io/move-elevator/php8.5-composer-node24-slim
-            sarif: php8.5-composer-node24-slim.sarif
-            trivyignore: ./php8.5-composer-node24/.trivyignore.yaml
+          - { image: php8.4-composer, php: "8.4", target: full }
+          - { image: php8.4-composer-slim, php: "8.4", target: slim }
+          - { image: php8.5-composer, php: "8.5", target: full }
+          - { image: php8.5-composer-slim, php: "8.5", target: slim }
+          - { image: php8.5-composer-node24, php: "8.5", node: "24", target: full-node }
+          - { image: php8.5-composer-node24-slim, php: "8.5", node: "24", target: slim-node }
 
     steps:
       - name: Checkout
@@ -56,7 +44,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ${{ matrix.image }}
+          images: ghcr.io/move-elevator/${{ matrix.image }}
           tags: |
             type=ref,event=tag
             type=raw,value=latest
@@ -73,7 +61,11 @@ jobs:
       - name: Build docker image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.context }}
+          context: .
+          target: ${{ matrix.target }}
+          build-args: |
+            PHP_VERSION=${{ matrix.php }}
+            NODE_VERSION=${{ matrix.node || '24' }}
           load: true
           push: false
           tags: ${{ steps.meta.outputs.tags }}
@@ -85,8 +77,7 @@ jobs:
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ${{ matrix.image }}:${{ steps.tag.outputs.tag }}
-          trivyignores: ${{ matrix.trivyignore }}
+          image-ref: ghcr.io/move-elevator/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
@@ -97,10 +88,9 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         if: always()
         with:
-          image-ref: ${{ matrix.image }}:${{ steps.tag.outputs.tag }}
-          trivyignores: ${{ matrix.trivyignore }}
+          image-ref: ghcr.io/move-elevator/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
           format: 'sarif'
-          output: '${{ matrix.sarif }}'
+          output: '${{ matrix.image }}.sarif'
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
@@ -109,12 +99,16 @@ jobs:
         uses: github/codeql-action/upload-sarif@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
         if: always()
         with:
-          sarif_file: '${{ matrix.sarif }}'
+          sarif_file: '${{ matrix.image }}.sarif'
 
       - name: Push docker image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.context }}
+          context: .
+          target: ${{ matrix.target }}
+          build-args: |
+            PHP_VERSION=${{ matrix.php }}
+            NODE_VERSION=${{ matrix.node || '24' }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
