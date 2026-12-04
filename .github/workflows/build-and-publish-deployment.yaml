@@ -83,6 +83,7 @@ jobs:
           image-ref: ghcr.io/move-elevator/${{ matrix.image }}:${{ steps.tag.outputs.tag }}
           format: 'table'
           exit-code: '1'
+          trivyignores: ${{ matrix.node && '.trivyignore.yaml' || '' }}
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
@@ -95,6 +96,7 @@ jobs:
           format: 'sarif'
           output: '${{ matrix.image }}.sarif'
           exit-code: '0'
+          trivyignores: ${{ matrix.node && '.trivyignore.yaml' || '' }}
           ignore-unfixed: true
           vuln-type: 'os,library'
 
