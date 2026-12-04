@@ -28,6 +28,9 @@ jobs:
           - { image: php8.5-composer-slim, php: "8.5", target: slim }
           - { image: php8.5-composer-node24, php: "8.5", node: "24", target: full-node }
           - { image: php8.5-composer-node24-slim, php: "8.5", node: "24", target: slim-node }
+          - { image: php8.5-composer-node26-slim, php: "8.5", node: "26", target: slim-node }
+          - { image: php8.6-composer-slim, php: "8.6", target: slim }
+          - { image: php8.6-composer-node26-slim, php: "8.6", node: "26", target: slim-node }
 
     steps:
       - name: Checkout

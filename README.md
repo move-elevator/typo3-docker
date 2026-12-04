@@ -19,6 +19,9 @@ All images are built from one [Dockerfile](Dockerfile). The PHP and Node version
 | `php8.5-composer-slim` | 8.5 | – | `slim` |
 | `php8.5-composer-node24` | 8.5 | 24 | `full-node` |
 | `php8.5-composer-node24-slim` | 8.5 | 24 | `slim-node` |
+| `php8.5-composer-node26-slim` | 8.5 | 26 | `slim-node` |
+| `php8.6-composer-slim` | 8.6 | – | `slim` |
+| `php8.6-composer-node26-slim` | 8.6 | 26 | `slim-node` |
 
 The `slim` variants omit `python3-pip` and the legacy `db-sync-tool`/`file-sync-tool` Python packages. Use them once your project has migrated to [`konradmichalik/php-sync-tool`](https://github.com/konradmichalik/php-sync-tool).
 
@@ -29,13 +32,13 @@ Composer is the latest 2.x release at build time. Images are rebuilt monthly.
 Add one line to the matrix in the [workflow](.github/workflows/build-and-publish-deployment.yaml), no new Dockerfile needed:
 
 ```yaml
-- { image: php8.5-composer-node26-slim, php: "8.5", node: "26", target: slim-node }
+- { image: php8.6-composer-node28-slim, php: "8.6", node: "28", target: slim-node }
 ```
 
 To try it locally:
 
 ```bash
-docker build --build-arg PHP_VERSION=8.5 --build-arg NODE_VERSION=26 --target slim-node -t php8.5-composer-node26-slim .
+docker build --build-arg PHP_VERSION=8.6 --build-arg NODE_VERSION=26 --target slim-node -t php8.6-composer-node26-slim .
 ```
 
 ## ⚡ Usage
