@@ -25,7 +25,7 @@ All images are built from one [Dockerfile](Dockerfile). The PHP and Node version
 
 The `slim` variants omit `python3-pip` and the legacy `db-sync-tool`/`file-sync-tool` Python packages. Use them once your project has migrated to [`konradmichalik/php-sync-tool`](https://github.com/konradmichalik/php-sync-tool).
 
-Composer is the latest 2.x release at build time. Images are rebuilt monthly; a failed scheduled build opens an issue, because the previous image (and its Composer) stays published until a build succeeds.
+Composer is the latest 2.x release at build time. Images are rebuilt monthly; a failed build opens an issue, because the previous image (and its Composer) stays published until a build succeeds.
 
 ### Adding a variant
 

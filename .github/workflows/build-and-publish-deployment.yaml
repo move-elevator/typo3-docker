@@ -118,12 +118,12 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  # A failed scheduled build pushes nothing, so the published :latest silently keeps its old
-  # composer and npm. An issue makes that visible instead of waiting for a release to break.
+  # A failed build pushes nothing, so the published :latest silently keeps its old composer and
+  # npm. An issue makes that visible instead of waiting for a release to break.
   notify:
-    name: Report failed scheduled build
+    name: Report failed build
     needs: build
-    if: failure() && github.event_name == 'schedule'
+    if: failure()
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -133,5 +133,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "Scheduled image build failed ($(date -u +%Y-%m-%d))" \
-            --body "At least one image was not published and still ships its previous composer/npm: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            --title "Image build failed ($(date -u +%Y-%m-%d))" \
+            --body "At least one image was not published and still ships its previous composer/npm (${GITHUB_EVENT_NAME} on ${GITHUB_REF_NAME}): ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
