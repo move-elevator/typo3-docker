@@ -13,6 +13,7 @@ All images are built from one [Dockerfile](Dockerfile). The PHP and Node version
 
 | Image | PHP | Node | Target |
 |-------|-----|------|--------|
+| `php8.3-composer-node26-slim` | 8.3 | 26 | `slim-node` |
 | `php8.4-composer` | 8.4 | – | `full` |
 | `php8.4-composer-slim` | 8.4 | – | `slim` |
 | `php8.5-composer` | 8.5 | – | `full` |
