@@ -22,6 +22,7 @@ jobs:
       # flavour (slim, full = with the legacy python sync tools, *-node = with node and npm).
       matrix:
         include:
+          - { image: php8.3-composer-node26-slim, php: "8.3", node: "26", target: slim-node }
           - { image: php8.4-composer, php: "8.4", target: full }
           - { image: php8.4-composer-slim, php: "8.4", target: slim }
           - { image: php8.5-composer, php: "8.5", target: full }
